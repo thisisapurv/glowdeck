@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f1018"/>
+      <stop offset="50%" stop-color="#171826"/>
+      <stop offset="100%" stop-color="#10121b"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#b6ff3c"/>
+      <stop offset="55%" stop-color="#48e5c2"/>
+      <stop offset="100%" stop-color="#ff2fb3"/>
+    </linearGradient>
+    <linearGradient id="keyGlow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#b6ff3c"/>
+      <stop offset="100%" stop-color="#ff2fb3"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="320" rx="24" fill="url(#bg)"/>
+  <rect x="1.5" y="1.5" width="1197" height="317" rx="23" fill="none" stroke="#2c2e42" stroke-width="2"/>
+
+  <!-- Emblem -->
+  <g transform="translate(86, 78)">
+    <rect width="164" height="164" rx="36" fill="#12121c" stroke="#2e3148" stroke-width="2"/>
+    <rect x="28" y="34" width="108" height="96" rx="22" fill="url(#keyGlow)"/>
+    <rect x="40" y="42" width="84" height="72" rx="14" fill="#1d1d2b"/>
+    <rect x="59" y="71" width="46" height="13" rx="6.5" fill="#b6ff3c"/>
+  </g>
+
+  <!-- Title & Subtitle -->
+  <text x="292" y="138" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="64" font-weight="800" fill="#f5f7ea" letter-spacing="-1.5">
+    Glow<tspan fill="#b6ff3c">deck</tspan>
+  </text>
+  <text x="294" y="182" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20" fill="#9da3bd">
+    Live RGB Studio · Wallpaper Sync · Audio Visualizer for Redragon Fizz K616
+  </text>
+
+  <!-- Simulated 60% RGB keycap strip -->
+  <g transform="translate(294, 214)">
+    <rect x="0" y="0" width="52" height="32" rx="6" fill="#1d1f2e" stroke="#b6ff3c" stroke-width="1.8"/>
+    <rect x="60" y="0" width="52" height="32" rx="6" fill="#1d1f2e" stroke="#8ff762" stroke-width="1.8"/>
+    <rect x="120" y="0" width="52" height="32" rx="6" fill="#1d1f2e" stroke="#5ced96" stroke-width="1.8"/>
+    <rect x="180" y="0" width="52" height="32" rx="6" fill="#1d1f2e" stroke="#45dfc4" stroke-width="1.8"/>
+    <rect x="240" y="0" width="180" height="32" rx="6" fill="#1d1f2e" stroke="url(#accent)" stroke-width="2"/>
+    <rect x="428" y="0" width="52" height="32" rx="6" fill="#1d1f2e" stroke="#8c7df0" stroke-width="1.8"/>
+    <rect x="488" y="0" width="52" height="32" rx="6" fill="#1d1f2e" stroke="#c853d8" stroke-width="1.8"/>
+    <rect x="548" y="0" width="52" height="32" rx="6" fill="#1d1f2e" stroke="#ff2fb3" stroke-width="1.8"/>
+  </g>
+</svg>

@@ -1,0 +1,70 @@
+@import "tailwindcss";
+@import "@fontsource-variable/space-grotesk";
+@import "@fontsource-variable/jetbrains-mono";
+
+@theme {
+  --font-display: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --default-mono-font-family: "JetBrains Mono Variable", ui-monospace, monospace;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-deck: var(--deck);
+  --color-keycap: var(--keycap);
+}
+
+:root {
+  --radius: 0.5rem;
+  --background: oklch(16% 0.018 275);
+  --foreground: oklch(96% 0.01 110);
+  --card: oklch(20% 0.02 275);
+  --card-foreground: oklch(96% 0.01 110);
+  --popover: oklch(20% 0.02 275);
+  --popover-foreground: oklch(96% 0.01 110);
+  --primary: oklch(90% 0.21 128);
+  --primary-foreground: oklch(20% 0.05 130);
+  --secondary: oklch(26% 0.025 275);
+  --secondary-foreground: oklch(96% 0.01 110);
+  --muted: oklch(24% 0.02 275);
+  --muted-foreground: oklch(72% 0.025 270);
+  --accent: oklch(30% 0.04 275);
+  --accent-foreground: oklch(96% 0.01 110);
+  --destructive: oklch(68% 0.21 22);
+  --destructive-foreground: oklch(98% 0 0);
+  --border: oklch(32% 0.025 275);
+  --input: oklch(32% 0.025 275);
+  --ring: oklch(90% 0.21 128);
+  --deck: oklch(11% 0.015 275);
+  --keycap: oklch(23% 0.02 275);
+  color-scheme: dark;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-display);
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "version": "0.2",
+  "language": "en",
+  "words": [
+    "Apurv",
+    "apurvadbhavsar",
+    "ASDFGHJKL",
+    "backgrounded",
+    "Backquote",
+    "Bhavsar",
+    "Downsamples",
+    "EEPROM",
+    "fract",
+    "Glowdeck",
+    "HKCU",
+    "IDAT",
+    "IEND",
+    "IHDR",
+    "keycap",
+    "lerp",
+    "libuiohook",
+    "napi",
+    "NSIS",
+    "pngs",
+    "QWERTYUIOP",
+    "Rasterizes",
+    "Redragon",
+    "scancode",
+    "scancodes",
+    "thisisapurv",
+    "uiohook",
+    "Vaporwave",
+    "WebHID",
+    "ZXCVBNM"
+  ],
+  "ignorePaths": [
+    "node_modules/**",
+    "dist/**",
+    "release/**"
+  ]
+}

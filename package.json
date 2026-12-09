@@ -1,0 +1,115 @@
+{
+  "name": "glowdeck",
+  "productName": "Glowdeck",
+  "version": "1.0.0",
+  "description": "Live RGB lighting studio, wallpaper sync, and audio visualizer for the Redragon Fizz K616",
+  "author": {
+    "name": "Apurv Bhavsar",
+    "email": "apurvadbhavsar@gmail.com",
+    "url": "https://github.com/thisisapurv"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/thisisapurv/glowdeck",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/thisisapurv/glowdeck.git"
+  },
+  "bugs": {
+    "url": "https://github.com/thisisapurv/glowdeck/issues"
+  },
+  "keywords": [
+    "redragon",
+    "fizz-k616",
+    "k616",
+    "rgb",
+    "webhid",
+    "keyboard",
+    "lighting",
+    "audio-visualizer",
+    "wallpaper-sync",
+    "electron"
+  ],
+  "main": "electron/main.cjs",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "icons": "node scripts/generate-icons.mjs",
+    "electron:start": "npm run build && electron .",
+    "dist:dir": "npm run icons && npm run build && electron-builder --win --dir",
+    "dist:win": "npm run icons && npm run build && electron-builder --win"
+  },
+  "dependencies": {
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "tailwind-merge": "^3.3.0",
+    "uiohook-napi": "1.5.5"
+  },
+  "devDependencies": {
+    "@fontsource-variable/jetbrains-mono": "^5.2.5",
+    "@fontsource-variable/space-grotesk": "^5.2.5",
+    "@tailwindcss/vite": "^4.1.8",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.5.0",
+    "electron": "^36.3.2",
+    "electron-builder": "^26.0.12",
+    "tailwindcss": "^4.1.8",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "vitest": "^3.1.4"
+  },
+  "build": {
+    "appId": "com.thisisapurv.glowdeck",
+    "productName": "Glowdeck",
+    "copyright": "Copyright © 2026 Apurv Bhavsar",
+    "npmRebuild": false,
+    "asar": true,
+    "asarUnpack": [
+      "node_modules/uiohook-napi/**/*"
+    ],
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "build/tray.png",
+      "build/icon.png",
+      "build/icon.ico",
+      "package.json"
+    ],
+    "extraMetadata": {
+      "main": "electron/main.cjs"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "artifactName": "Glowdeck-${version}-${arch}-Setup.${ext}",
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Glowdeck",
+      "uninstallDisplayName": "Glowdeck",
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}
