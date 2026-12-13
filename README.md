@@ -1,31 +1,29 @@
-[**Glowdeck 2.0 preview**](https://github.com/thisisapurv/glowdeck/releases/tag/v2.0.0-preview.1) — [Studio guide and integrations](docs/STUDIO.md) · [Community presets](community/README.md). The download below is the earlier public release.
+# Glowdeck for Redragon Fizz K616
 
-<p align="center">
-  <img src="docs/banner.svg" alt="Glowdeck — Live RGB Studio for Redragon Fizz K616" width="100%" />
-</p>
+Paint individual keys, combine effects, and sync a wired Redragon Fizz K616 to your wallpaper or music. Glowdeck is an independent, open-source project for Windows x64.
 
-<p align="center">
-  <a href="https://github.com/thisisapurv/glowdeck/releases"><img src="https://img.shields.io/badge/platform-Windows%20%7C%20WebHID-b6ff3c?style=flat-square&labelColor=12121c" alt="Platform"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-ff2fb3?style=flat-square&labelColor=12121c" alt="License: MIT"></a>
-  <img src="https://img.shields.io/badge/keyboard-Redragon%20Fizz%20K616-48e5c2?style=flat-square&labelColor=12121c" alt="Redragon Fizz K616">
-  <img src="https://img.shields.io/badge/effects-46%20modes-b6ff3c?style=flat-square&labelColor=12121c" alt="46 Effects">
-</p>
+**[Try eight lighting effects in your browser](https://thisisapurv.github.io/glowdeck/#demo)** · [Studio guide](docs/STUDIO.md) · [Share feedback](https://github.com/thisisapurv/glowdeck/issues/new?template=feedback.yml)
 
-<p align="center">
-  <a href="https://github.com/thisisapurv/glowdeck/releases/download/v1.0.0/Glowdeck-1.0.0-x64-Setup.exe">
-    <img src="https://img.shields.io/badge/Download%20for%20Windows-Glowdeck%20v1.0.0%20(.exe)-b6ff3c?style=for-the-badge&logo=windows&logoColor=b6ff3c&labelColor=1d1d2b" alt="Download Glowdeck v1.0.0 (.exe)">
-  </a>
-</p>
+The website simulates all 61 keys without requesting keyboard, screen or microphone access. The full desktop studio includes 46 effects.
 
-**Glowdeck** is an open-source, live per-key RGB lighting studio, wallpaper sync engine, and real-time audio visualizer built specifically for the **Redragon Fizz K616** 60% mechanical keyboard.
+[![The Glowdeck layer editor with key selection, brushes and lighting controls](docs/layer-editor.png)](docs/STUDIO.md)
 
-It runs both as a **Windows Desktop App** (with system tray support, global keystroke reactions, automatic desktop wallpaper sync, and system audio loopback) and as a **zero-install WebHID app** in Chrome or Edge.
+## Choose a Windows build
 
----
+| Download | What to expect |
+| --- | --- |
+| [2.0 Preview 1](https://github.com/thisisapurv/glowdeck/releases/tag/v2.0.0-preview.1) | Layer editor, timelines, saved scenes, app rules and opt-in global typing reactions. The maintainer has tested this preview on a physical K616. |
+| [1.0 Stable](https://github.com/thisisapurv/glowdeck/releases/tag/v1.0.0) | The original studio. It predates the preview's privacy controls. Typing effects can start monitoring across apps automatically. |
 
-[Privacy](PRIVACY.md) | [Security and signing](SECURITY.md) | [Feature roadmap](docs/FEATURES.md)
+Both Windows installers are unsigned. Windows may display an unknown publisher warning. Compare the preview installer with SHA256SUMS.txt on the release page before installing. A checksum does not authenticate the publisher.
 
-The changes described here are for the development build. The v1.0.0 installer predates these safeguards.
+[Privacy](PRIVACY.md) · [Code signing policy](SECURITY.md) · [Contribute a scene](community/README.md)
+
+## First scene in v2
+
+1. Connect your K616 in wired mode. Close other RGB controllers, then open Glowdeck.
+2. Select **Source → Effects → Aurora**. Under **Layers**, select **WASD**, add a **Solid** layer and choose a contrasting color.
+3. Type a name above the preview and select **Save scene**. Switch saved scenes from the tray. Use **Stop all capture** to end live inputs or **Quit Glowdeck** to exit.
 
 ## Features
 
@@ -42,7 +40,7 @@ The changes described here are for the development build. The v1.0.0 installer p
   - Three visualizer styles: **Bars**, **Mirror wave**, and **Bass pulse**.
 - **System Tray & Background Operation**
   - Closing the Glowdeck window minimizes it cleanly to the **Windows System Tray** while keeping your keyboard lighting active at full 30 FPS.
-  - Right-click the tray icon to **Show/Hide**, **Reload Lighting Studio**, or **Quit Glowdeck**.
+  - Right-click the tray icon to **Show/Hide**, **Stop capture and reload studio**, or **Quit Glowdeck**.
 - **Interactive On-Screen Preview**
   - Preview and test every effect, color palette, and typing ripple right in the UI—even before plugging in your keyboard.
 - **Proper Windows Installer**
@@ -66,7 +64,7 @@ The changes described here are for the development build. The v1.0.0 installer p
 
 ### Option 1: Windows Desktop App (Recommended)
 
-1. Download [Glowdeck-1.0.0-x64-Setup.exe](https://github.com/thisisapurv/glowdeck/releases/download/v1.0.0/Glowdeck-1.0.0-x64-Setup.exe) (or view all versions on [Releases](https://github.com/thisisapurv/glowdeck/releases)).
+1. Choose a [Windows build](#choose-a-windows-build). Quit any previous Glowdeck instance from the tray before installing.
 2. Run the installer (Glowdeck registers in **Control Panel → Programs and Features** and adds Start Menu & Desktop shortcuts).
 3. Plug your Redragon Fizz K616 in via USB and click **Connect keyboard**.
 4. Close the window anytime with `×` to keep Glowdeck running in the **system tray**; right-click the tray icon and select **Quit Glowdeck** to exit completely.

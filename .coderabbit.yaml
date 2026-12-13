@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: en-US
+reviews:
+  profile: chill
+  auto_review:
+    enabled: true
+    drafts: false
+  path_filters:
+    - "!docs/demo.js"
+  path_instructions:
+    - path: "electron/**"
+      instructions: "Check sender validation, capture consent and cleanup on lock, navigation and shutdown. Keep device and media permissions narrowly scoped."
+    - path: "src/**"
+      instructions: "Prioritize K616 compatibility, lighting frame correctness, capture privacy, scene validation and asynchronous resource cleanup. Ask for focused regression tests."
