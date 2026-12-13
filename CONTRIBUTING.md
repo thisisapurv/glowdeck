@@ -66,3 +66,14 @@ Unit tests in `src/lib/glowdeck.test.ts` automatically verify that every effect 
 - Keep modules small, typed, and single-purpose.
 - Do not introduce external telemetry, tracking, or network calls.
 - Close the official Redragon software before testing WebHID frames against a physical K616.
+
+## Project website
+
+GitHub Pages serves docs/ on main. Edit docs/index.html and docs/studio.css. The simulator in scripts/site.ts uses the app's keyboard layout and lighting engine. After npm ci, run the following from the repository root and commit the regenerated docs/demo.js with any effect changes.
+
+```sh
+npx --no-install esbuild scripts/site.ts --bundle --outfile=docs/demo.js
+npx --no-install electron scripts/site-smoke.cjs
+```
+
+The hidden browser test checks all eight effects, 61 LEDs, pause and horizontal overflow at desktop and phone widths. Keep the site free of device prompts and third-party tracking.

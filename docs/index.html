@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Glowdeck · RGB lighting for the Redragon Fizz K616</title>
+    <meta
+      name="description"
+      content="Try Glowdeck lighting effects in your browser. Build custom RGB scenes, sync your Redragon Fizz K616 to music and wallpaper, and download the free Windows app."
+    />
+    <link rel="canonical" href="https://thisisapurv.github.io/glowdeck/" />
+    <meta property="og:title" content="Glowdeck · Redragon Fizz K616 RGB Studio" />
+    <meta
+      property="og:description"
+      content="Try the live keyboard preview and build your own lighting scenes. Free and open source for Windows."
+    />
+    <meta property="og:image" content="https://thisisapurv.github.io/glowdeck/studio-preview.png" />
+    <meta property="og:url" content="https://thisisapurv.github.io/glowdeck/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="favicon.svg" />
+    <link rel="stylesheet" href="studio.css" />
+    <script defer src="demo.js"></script>
+  </head>
+  <body>
+    <header>
+      <a href="./" class="brand"><i></i>Glow<span>deck</span></a>
+      <nav>
+        <a href="#studio">Studio</a><a href="#start">Setup</a
+        ><a href="https://github.com/thisisapurv/glowdeck">GitHub ↗</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <div class="eyebrow">Redragon Fizz K616 &nbsp; / &nbsp; Wired USB</div>
+        <h1>Give every key<br />its own <em>color.</em></h1>
+        <p>
+          Paint individual keys, layer effects and let your keyboard follow your music or wallpaper. Free and
+          open source for Windows.
+        </p>
+        <div class="actions">
+          <a class="primary" href="#download">Get Glowdeck ↓</a><a href="#demo">Try the lights</a>
+        </div>
+      </section>
+      <section id="demo" aria-label="Interactive keyboard preview">
+        <div class="bar" hidden>
+          <strong>Live preview</strong><span id="effect" aria-live="polite">Aurora</span
+          ><button id="pause" type="button">Pause</button>
+        </div>
+        <div id="board" aria-hidden="true"></div>
+        <noscript
+          ><img src="studio-preview.png" alt="Glowdeck keyboard preview" />
+          <p>Enable JavaScript to try the lighting controls.</p></noscript
+        >
+        <div class="controls" hidden>
+          <select id="effects" aria-label="Lighting effect"></select>
+          <label>Speed <input type="range" min="0.25" max="2" value="1" step=".25" id="speed" /></label>
+          <button id="next" type="button">Next effect →</button>
+        </div>
+        <p class="fine">
+          A simulation using Glowdeck’s lighting engine. No USB, microphone or keyboard access.
+        </p>
+      </section>
+      <section id="studio" class="split">
+        <div>
+          <div class="eyebrow">Inside the v2 preview</div>
+          <h2>Build a scene.</h2>
+          <p>
+            Start with a gradient. Give WASD a solid color, then add a layer of typing ripples. Save the scene
+            and switch to it from the tray.
+          </p>
+          <a href="https://github.com/thisisapurv/glowdeck/blob/main/docs/STUDIO.md"
+            >Open the studio guide ↗</a
+          >
+        </div>
+        <a href="layer-editor.png"
+          ><img
+            loading="lazy"
+            width="850"
+            height="553"
+            src="layer-editor.png"
+            alt="Layer editor showing the key canvas, paint swatches and blend controls"
+        /></a>
+      </section>
+      <section id="download">
+        <div class="eyebrow">Windows x64</div>
+        <h2>Choose your build.</h2>
+        <div class="builds">
+          <article>
+            <h3>2.0 Preview 1</h3>
+            <p>
+              Try the layer editor, playlists and app rules. Includes opt-in global typing reactions and a
+              stop-capture control.
+            </p>
+            <a class="primary" href="https://github.com/thisisapurv/glowdeck/releases/tag/v2.0.0-preview.1"
+              >Preview downloads ↗</a
+            >
+          </article>
+          <article>
+            <h3>1.0 Stable</h3>
+            <p>
+              The original release with 46 effects and live sync. It predates the v2 privacy controls.
+              Reactive effects can listen across apps automatically.
+            </p>
+            <a class="secondary" href="https://github.com/thisisapurv/glowdeck/releases/tag/v1.0.0"
+              >Stable downloads ↗</a
+            >
+          </article>
+        </div>
+        <p class="fine">
+          Both installers are unsigned. Windows may show an unknown publisher warning. The v2 release includes
+          SHA-256 checksums.
+          <a href="https://github.com/thisisapurv/glowdeck/blob/main/SECURITY.md">Code signing policy</a>
+        </p>
+      </section>
+      <section id="start">
+        <div class="eyebrow">First run</div>
+        <h2>Connect your Fizz.</h2>
+        <ol>
+          <li>Use a USB data cable and wired mode. Close other RGB controllers.</li>
+          <li>Open Glowdeck, choose <b>Connect keyboard</b> if needed, then select an effect.</li>
+          <li>
+            Keep Glowdeck open for live lighting. Closing the window hides it in the tray. Choose
+            <b>Quit Glowdeck</b> to exit.
+          </li>
+        </ol>
+        <p>
+          Using a different model or a wireless connection? The simulator still works. Hardware output
+          supports the wired K616 only.
+        </p>
+        <div class="actions">
+          <a href="https://github.com/thisisapurv/glowdeck/issues/new?template=feedback.yml"
+            >Share feedback ↗</a
+          ><a href="https://github.com/thisisapurv/glowdeck/tree/main/community">Contribute a scene ↗</a>
+        </div>
+      </section>
+    </main>
+    <footer>
+      Made by <a href="https://github.com/thisisapurv">Apurv Bhavsar</a> · Independent project ·
+      <a href="https://github.com/thisisapurv/glowdeck/blob/main/PRIVACY.md">Privacy</a> ·
+      <a href="https://github.com/thisisapurv/glowdeck/blob/main/LICENSE">MIT</a>
+    </footer>
+  </body>
+</html>

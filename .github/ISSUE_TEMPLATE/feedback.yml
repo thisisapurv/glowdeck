@@ -1,0 +1,29 @@
+name: Keyboard feedback
+description: Report a lighting issue, share a compatibility result or suggest a feature.
+body:
+  - type: markdown
+    attributes:
+      value: "This report is public. Omit personal information, typed input and private images. For security concerns, see SECURITY.md."
+  - type: dropdown
+    id: category
+    attributes:
+      label: What are you sharing?
+      options:
+        - A problem
+        - A successful hardware test
+        - A feature idea
+        - Website feedback
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: App version, operating system and keyboard
+      placeholder: e.g. 2.0 Preview 1, Windows 11, Fizz K616 wired
+  - type: textarea
+    id: details
+    attributes:
+      label: What did you try, and what happened?
+      description: For a bug, include the steps and what you expected. For an idea, tell us what you want to do.
+    validations:
+      required: true

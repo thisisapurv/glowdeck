@@ -24,6 +24,7 @@ jobs:
       - run: node node_modules/electron/install.js
       - run: npm run icons
       - run: npm run smoke
+      - run: npx --no-install electron scripts/site-smoke.cjs
       - if: startsWith(github.ref, 'refs/tags/v')
         run: |
           if ("v$(node -p "require('./package.json').version")" -ne $env:GITHUB_REF_NAME) { throw "Version mismatch" }
