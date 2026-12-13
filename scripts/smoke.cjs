@@ -17,10 +17,15 @@ app.on("browser-window-created", (_, win) => {
   });
   win.webContents.once("did-finish-load", async () => {
     try {
-      await new Promise((resolve) => setTimeout(resolve, 900));
-      const ok = await win.webContents.executeJavaScript(
-        '!!document.querySelector("[data-testid=key-Escape]")?.style.getPropertyValue("--led") && document.body.innerText.includes("Privacy") && document.body.innerText.includes("46 effects")',
-      );
+      // The worker can start after did-finish-load on a cold Windows runner.
+      const deadline = Date.now() + 10000;
+      let ok = false;
+      while (!ok && Date.now() < deadline) {
+        ok = await win.webContents.executeJavaScript(
+          '!!document.querySelector("[data-testid=key-Escape]")?.style.getPropertyValue("--led") && document.body.innerText.includes("Privacy") && document.body.innerText.includes("46 effects")',
+        );
+        if (!ok) await new Promise((resolve) => setTimeout(resolve, 150));
+      }
       console.log("Studio rendered", ok);
       const run = (js) => win.webContents.executeJavaScript(js);
       const wait = () => new Promise((r) => setTimeout(r, 150));
