@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -46,8 +46,8 @@
         </div>
       </section>
       <section id="demo" aria-label="Interactive keyboard preview">
-        <div class="bar">
-          <strong>Live preview</strong><span id="effect">Aurora</span
+        <div class="bar" hidden>
+          <strong>Live preview</strong><span id="effect" aria-live="polite">Aurora</span
           ><button id="pause" type="button">Pause</button>
         </div>
         <div id="board" aria-hidden="true"></div>
@@ -55,7 +55,7 @@
           ><img src="studio-preview.png" alt="Glowdeck keyboard preview" />
           <p>Enable JavaScript to try the lighting controls.</p></noscript
         >
-        <div class="controls">
+        <div class="controls" hidden>
           <select id="effects" aria-label="Lighting effect"></select>
           <label>Speed <input type="range" min="0.25" max="2" value="1" step=".25" id="speed" /></label>
           <button id="next" type="button">Next effect →</button>

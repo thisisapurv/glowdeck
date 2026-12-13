@@ -1,4 +1,4 @@
-﻿const { app, BrowserWindow } = require("electron");
+const { app, BrowserWindow } = require("electron");
 const path = require("node:path");
 const fs = require("node:fs");
 app.setPath("userData", fs.mkdtempSync(path.join(app.getPath("temp"), "glow-site-")));
@@ -22,7 +22,11 @@ app
     await run("document.fonts.ready.then(()=>true)");
     for (const width of [1280, 390, 320]) {
       w.setContentSize(width, 960);
-      await new Promise((res) => setTimeout(res, 400));
+      const deadline = Date.now() + 8000;
+      while ((await run("window.innerWidth")) !== width) {
+        if (Date.now() >= deadline) throw Error("Viewport did not reach " + width);
+        await new Promise((res) => setTimeout(res, 100));
+      }
       const result = await run(`(()=>{
       const $=s=>document.querySelector(s), next=$('#next'),pause=$('#pause');
       const names=[];

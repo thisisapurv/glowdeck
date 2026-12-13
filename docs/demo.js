@@ -644,4 +644,7 @@
     update();
   }).observe(board);
   update();
+  document.querySelectorAll("#demo [hidden]").forEach((el) => {
+    el.hidden = false;
+  });
 })();

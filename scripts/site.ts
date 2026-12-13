@@ -70,3 +70,6 @@ new IntersectionObserver(([entry]) => {
   update();
 }).observe(board);
 update();
+document.querySelectorAll<HTMLElement>("#demo [hidden]").forEach((el) => {
+  el.hidden = false;
+});
