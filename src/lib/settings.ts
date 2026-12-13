@@ -48,7 +48,7 @@ const parseHexColor = (value: unknown, fallback: string): string =>
 export function parseSettings(raw: string | null, effectIds: readonly string[]): GlowdeckSettings {
   let saved: Record<string, unknown> = {};
   try {
-    const parsed: unknown = raw ? JSON.parse(raw) : null;
+    const parsed: unknown = raw && raw.length <= 16384 ? JSON.parse(raw) : null;
     if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
       saved = parsed as Record<string, unknown>;
     }

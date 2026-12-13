@@ -47,35 +47,42 @@ export async function startAudio(kind: AudioKind, onEnd: () => void): Promise<Au
 
   stream.getTracks().forEach((t) => t.addEventListener("ended", onEnd));
 
-  const ctx = new AudioContext();
-  const analyser = ctx.createAnalyser();
-  analyser.fftSize = 2048;
-  analyser.smoothingTimeConstant = 0.72;
-  ctx.createMediaStreamSource(stream).connect(analyser);
+  let context: AudioContext | undefined;
+  try {
+    const ctx = context = new AudioContext();
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 2048;
+    analyser.smoothingTimeConstant = 0.72;
+    ctx.createMediaStreamSource(stream).connect(analyser);
 
-  const bins = new Uint8Array(new ArrayBuffer(analyser.frequencyBinCount));
-  const hzPerBin = ctx.sampleRate / analyser.fftSize;
-  const lowHz = 45;
-  const highHz = 12000;
+    const bins = new Uint8Array(new ArrayBuffer(analyser.frequencyBinCount));
+    const hzPerBin = ctx.sampleRate / analyser.fftSize;
+    const lowHz = 45;
+    const highHz = 12000;
 
-  return {
-    read(out) {
-      analyser.getByteFrequencyData(bins);
-      for (let b = 0; b < 14; b++) {
-        const from = Math.floor((lowHz * Math.pow(highHz / lowHz, b / 14)) / hzPerBin);
-        const to = Math.max(from + 1, Math.floor((lowHz * Math.pow(highHz / lowHz, (b + 1) / 14)) / hzPerBin));
-        let peak = 0;
-        for (let i = from; i < to; i++) {
-          peak = Math.max(peak, bins[i] ?? 0);
+    return {
+      read(out) {
+        analyser.getByteFrequencyData(bins);
+        for (let b = 0; b < 14; b++) {
+          const from = Math.floor((lowHz * Math.pow(highHz / lowHz, b / 14)) / hzPerBin);
+          const to = Math.max(from + 1, Math.floor((lowHz * Math.pow(highHz / lowHz, (b + 1) / 14)) / hzPerBin));
+          let peak = 0;
+          for (let i = from; i < to; i++) {
+            peak = Math.max(peak, bins[i] ?? 0);
+          }
+          out[b] = Math.min(1, Math.pow(peak / 255, 1.6) * (1 + b / 14));
         }
-        out[b] = Math.min(1, Math.pow(peak / 255, 1.6) * (1 + b / 14));
-      }
-    },
-    stop() {
-      stream.getTracks().forEach((t) => t.stop());
-      void ctx.close().catch(() => {});
-    },
-  };
+      },
+      stop() {
+        stream.getTracks().forEach((t) => t.stop());
+        void ctx.close().catch(() => {});
+      },
+    };
+  } catch {
+    stream.getTracks().forEach(track => track.stop());
+    void context?.close().catch(() => undefined);
+    throw new SourceError("Could not initialize the audio visualizer.");
+  }
 }
 
 const lerp = (a: RgbColor, b: RgbColor, t: number): RgbColor => [

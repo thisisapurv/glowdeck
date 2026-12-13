@@ -6,8 +6,8 @@ const GRID_H = 15;
 const WALLPAPER_URL = "/__glowdeck/wallpaper";
 
 export interface PictureSampler {
-  update: (drift?: number) => void;
-  sample: (key: FizzKey, vivid: number) => RgbColor;
+  update: (drift?: number, crop?: number) => void;
+  sample: (key: FizzKey, vivid: number, edge?: boolean, bars?: boolean) => RgbColor;
 }
 
 /** Downsamples an image or live video element to a 45x15 grid aligned with the 3:1 keyboard aspect ratio. */
@@ -18,14 +18,16 @@ export function createPictureSampler(source: HTMLImageElement | HTMLVideoElement
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
   let pixels: Uint8ClampedArray | undefined;
 
+  let top = 0,
+    bottom = 14;
   return {
-    update(drift) {
+    update(drift, crop = 0) {
       if (!ctx) return;
       const sw = source instanceof HTMLVideoElement ? source.videoWidth : source.naturalWidth;
       const sh = source instanceof HTMLVideoElement ? source.videoHeight : source.naturalHeight;
       if (!sw || !sh) return;
 
-      const zoom = drift === undefined ? 1 : 0.7;
+      const zoom = (drift === undefined ? 1 : 0.7) * (1 - 2 * crop);
       let cw = sw * zoom;
       let ch = cw / 3;
       if (ch > sh * zoom) {
@@ -37,11 +39,27 @@ export function createPictureSampler(source: HTMLImageElement | HTMLVideoElement
       const py = drift === undefined ? 0.5 : 0.5 + 0.5 * Math.cos(drift * Math.PI * 2 * 0.7);
       ctx.drawImage(source, (sw - cw) * px, (sh - ch) * py, cw, ch, 0, 0, GRID_W, GRID_H);
       pixels = ctx.getImageData(0, 0, GRID_W, GRID_H).data;
+      const data = pixels;
+      const dark = (row: number) => {
+        for (let i = row * 180; i < (row + 1) * 180; i += 4)
+          if (data[i] + data[i + 1] + data[i + 2] > 48) return false;
+        return true;
+      };
+      top = 0;
+      bottom = 14;
+      while (top < 5 && dark(top)) top++;
+      while (bottom > 9 && dark(bottom)) bottom--;
     },
-    sample(key, vivid) {
+    sample(key, vivid, edge = false, bars = false) {
       if (!pixels) return [0, 0, 0];
       const x = Math.min(GRID_W - 1, Math.floor(key.nx * GRID_W));
-      const y = Math.min(GRID_H - 1, Math.floor(key.ny * GRID_H));
+      const first = bars ? top : 0,
+        last = bars ? bottom : 14;
+      const y = edge
+        ? key.ny < 0.5
+          ? first
+          : last
+        : Math.min(last, first + Math.floor(key.ny * (last - first + 1)));
       const idx = (y * GRID_W + x) * 4;
       const r = pixels[idx] ?? 0;
       const g = pixels[idx + 1] ?? 0;
@@ -93,7 +111,12 @@ export async function startScreenMirror(onEnd: () => void): Promise<ScreenMirror
   const video = document.createElement("video");
   video.muted = true;
   video.srcObject = stream;
-  await video.play();
+  try {
+    await video.play();
+  } catch {
+    stream.getTracks().forEach((track) => track.stop());
+    throw new SourceError("Could not start screen preview.");
+  }
 
   return {
     video,

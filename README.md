@@ -1,3 +1,5 @@
+[**Glowdeck 2.0 preview**](https://github.com/thisisapurv/glowdeck/releases/tag/v2.0.0-preview.1) — [Studio guide and integrations](docs/STUDIO.md) · [Community presets](community/README.md). The download below is the earlier public release.
+
 <p align="center">
   <img src="docs/banner.svg" alt="Glowdeck — Live RGB Studio for Redragon Fizz K616" width="100%" />
 </p>
@@ -21,15 +23,19 @@ It runs both as a **Windows Desktop App** (with system tray support, global keys
 
 ---
 
+[Privacy](PRIVACY.md) | [Security and signing](SECURITY.md) | [Feature roadmap](docs/FEATURES.md)
+
+The changes described here are for the development build. The v1.0.0 installer predates these safeguards.
+
 ## Features
 
 - **46 Live Lighting Effects (30 FPS)**
   - **26 Custom Glowdeck Effects**: *Aurora, Plasma, Bonfire, Code Rain, Deep Ocean, Rainbow Spiral, Lava Lamp, Starfield, Comet, Heartbeat, Patrol, Sunset, Radar Sweep, Typing Ripples, Typing Sparks, Thunderstorm, Breathing Blend, Candy Stripes, Helix, Bouncing Orb, Rainfall, Vaporwave, Confetti, Tide, Pinwheel, Still Gradient*.
   - **20 Factory Presets**: Faithful live-mode recreations of all 20 onboard Fizz K616 modes (*Fixed On, Respire, Rainbow, Flash Away, Raindrops, Rainbow Wheel, Ripples Shining, Stars Twinkle, Shadow Disappear, Retro Snake, Neon Stream, Reaction, Sine Wave, Retina Scanning, Rotating Windmill, Colorful Waterfall, Blossoming, Rotating Storm, Collision, Perfect*).
 - **System-Wide Typing Reactions** *(Windows App)*
-  - Effects like *Typing Ripples*, *Typing Sparks*, *Radar Sweep*, *Flash Away*, *Shadow Disappear*, and *Reaction* respond to keystrokes globally across every application—not only when Glowdeck is focused.
+  - Effects like *Typing Ripples*, *Typing Sparks*, *Radar Sweep*, *Flash Away*, *Shadow Disappear*, and *Reaction* can optionally respond to keystrokes across applications—not only when Glowdeck is focused.
 - **Wallpaper Sync & Live Screen Mirror**
-  - Automatically reads your active Windows desktop wallpaper (including slideshows) and maps its colors across your 61 keys.
+  - Once selected, follows your active Windows desktop wallpaper (including slideshows) and maps its colors across your 61 keys.
   - Supports custom image uploads, **Slow drift** panning, **Color boost** saturation scaling (`1.0×`–`3.0×`), and **Live Screen Mirroring** to match movies, games, or your desktop in real time.
 - **14-Band Sound Visualizer**
   - Real-time FFT audio analysis across 14 logarithmic frequency bands (`45 Hz` – `12 kHz`) from either **Computer sound** (system loopback) or **Microphone**.
@@ -68,7 +74,7 @@ It runs both as a **Windows Desktop App** (with system tray support, global keys
 ### Option 2: Run From Source
 
 #### Prerequisites
-- [Node.js](https://nodejs.org/) 20+ (tested with v22)
+- [Node.js](https://nodejs.org/) 24 or 26 (locally tested with v26)
 - npm 10+
 
 #### Setup & Run
@@ -76,7 +82,7 @@ It runs both as a **Windows Desktop App** (with system tray support, global keys
 ```bash
 git clone https://github.com/thisisapurv/glowdeck.git
 cd glowdeck
-npm install
+npm ci
 ```
 
 Run in the browser (Chrome / Edge):

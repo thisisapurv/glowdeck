@@ -1,73 +1,74 @@
-// Desktop shell for Glowdeck. Serves the built web app over loopback HTTP, grants
+// Desktop shell for Glowdeck. Serves built assets inside an isolated browser session, grants
 // WebHID/media/screen-capture permissions to its own origin, exposes desktop wallpaper &
 // global keystrokes, and keeps live lighting running in the Windows system tray.
-const { app, BrowserWindow, Menu, Tray, desktopCapturer, dialog, nativeImage, net, session, shell } = require("electron");
+const {
+  app,
+  BrowserWindow,
+  Menu,
+  Tray,
+  desktopCapturer,
+  dialog,
+  nativeImage,
+  net,
+  session,
+  powerMonitor,
+  ipcMain,
+} = require("electron");
 const { execFileSync } = require("node:child_process");
-const { randomBytes } = require("node:crypto");
 const fs = require("node:fs");
-const http = require("node:http");
 const path = require("node:path");
-const { Readable, pipeline } = require("node:stream");
 const { pathToFileURL } = require("node:url");
 const { domCode } = require("./keys.cjs");
 
 const ROOT = path.join(__dirname, "..");
 const DIST = path.join(ROOT, "dist");
-const SERVER = ["index.mjs", "index.js"].map((f) => path.join(DIST, "server", f)).find((f) => fs.existsSync(f));
-const CLIENT = SERVER ? path.join(DIST, "client") : DIST;
-
-const PORT = 20000 + ([...app.getName()].reduce((hash, char) => (hash * 31 + char.charCodeAt(0)) >>> 0, 0) % 12000);
+const PORT =
+  20000 + ([...app.getName()].reduce((hash, char) => (hash * 31 + char.charCodeAt(0)) >>> 0, 0) % 12000);
 const HOST = `127.0.0.1:${PORT}`;
 const ORIGIN = `http://${HOST}`;
 
 const WALLPAPER_PATH = "/__glowdeck/wallpaper";
-const KEYS_PATH = "/__glowdeck/keys";
-const KEYS_COOKIE = "glowdeck_keys";
-const KEYS_TOKEN = randomBytes(24).toString("hex");
-
+let locked = false;
 let mainWindow = null;
 let tray = null;
 let isQuitting = false;
 let trayBalloonShown = false;
 
-async function fileResponse(file, range) {
-  const { size } = fs.statSync(file);
-  const [, from, to] = /^bytes=(\d*)-(\d*)$/.exec(range ?? "") ?? [];
-  const start = from ? Number(from) : Math.max(size - Number(to || size), 0);
-  const end = from && to ? Math.min(Number(to), size - 1) : size - 1;
-  const partial = Boolean(from || to) && start <= end;
-  const response = await net.fetch(
-    pathToFileURL(file).href,
-    partial ? { headers: { range: `bytes=${start}-${end}` } } : undefined,
-  );
-  const type = response.headers.get("content-type") ?? "application/octet-stream";
-  const headers = {
-    "content-type": type,
-    "accept-ranges": "bytes",
-    "content-length": String(partial ? end - start + 1 : size),
-  };
-  if (partial) headers["content-range"] = `bytes ${start}-${end}/${size}`;
-  return new Response(response.body, { status: partial ? 206 : 200, headers });
+async function fileResponse(file) {
+  const response = await net.fetch(pathToFileURL(file).href);
+  return new Response(response.body, {
+    headers: {
+      "content-type": response.headers.get("content-type") ?? "application/octet-stream",
+      "cache-control": "no-store",
+    },
+  });
 }
 
 const isPicture = (file) => {
   try {
-    return Boolean(file) && fs.statSync(file).isFile() && fs.statSync(file).size > 0;
+    if (!file || !path.isAbsolute(file) || file.startsWith("\\\\")) return false;
+    const stat = fs.lstatSync(file);
+    return stat.isFile() && stat.size > 0 && stat.size <= 24 * 1024 * 1024;
   } catch {
     return false;
   }
 };
 
 function wallpaperFile() {
-  if (isPicture(process.env.GLOWDECK_WALLPAPER)) return process.env.GLOWDECK_WALLPAPER;
+  if (!app.isPackaged && isPicture(process.env.GLOWDECK_WALLPAPER)) return process.env.GLOWDECK_WALLPAPER;
   if (process.platform !== "win32") return undefined;
   const current = path.join(process.env.APPDATA ?? "", "Microsoft", "Windows", "Themes", "TranscodedWallpaper");
   if (isPicture(current)) return current;
   try {
-    const out = execFileSync("reg", ["query", "HKCU\\Control Panel\\Desktop", "/v", "WallPaper"], {
-      encoding: "utf8",
-      windowsHide: true,
-    });
+    const out = execFileSync(
+      path.join(process.env.SystemRoot, "System32", "reg.exe"),
+      ["query", "HKCU\\Control Panel\\Desktop", "/v", "WallPaper"],
+      {
+        encoding: "utf8",
+        windowsHide: true,
+        timeout: 1500,
+      },
+    );
     const chosen = /WallPaper\s+REG_SZ\s+(.+)/i.exec(out)?.[1]?.trim();
     if (isPicture(chosen)) return chosen;
   } catch {
@@ -82,6 +83,8 @@ function wallpaperResponse(method) {
   if (!file) return new Response(null, { status: 404, headers });
   const { mtimeMs, size } = fs.statSync(file);
   headers["x-wallpaper-version"] = `${Math.round(mtimeMs)}-${size}`;
+  if (size > 24 * 1024 * 1024) return new Response(null, { status: 413, headers });
+  if (method === "HEAD") return new Response(null, { headers });
   const bytes = fs.readFileSync(file);
   const type =
     bytes[0] === 0xff && bytes[1] === 0xd8
@@ -90,7 +93,8 @@ function wallpaperResponse(method) {
         ? "image/png"
         : bytes[0] === 0x42 && bytes[1] === 0x4d
           ? "image/bmp"
-          : "image/jpeg";
+          : null;
+  if (!type) return new Response(null, { status: 415, headers });
   headers["content-type"] = type;
   return new Response(method === "HEAD" ? null : bytes, { status: 200, headers });
 }
@@ -98,11 +102,26 @@ function wallpaperResponse(method) {
 const keyListeners = new Set();
 let keyHook;
 
+function stopKeys() {
+  keyListeners.clear();
+  if (!keyHook) return;
+  keyHook.removeAllListeners("keydown");
+  keyHook.removeAllListeners("keyup");
+  try {
+    keyHook.stop();
+    keyHook = undefined;
+  } catch {
+    // End the process if a native input hook cannot be released.
+    app.exit(1);
+  }
+}
+
 function startKeyHook() {
-  if (keyHook !== undefined) return Boolean(keyHook);
+  if (keyHook) return Boolean(keyHook);
   try {
     const { uIOhook } = require("uiohook-napi");
     const held = new Set();
+    keyHook = uIOhook;
     uIOhook.on("keydown", (event) => {
       if (held.has(event.keycode)) return;
       held.add(event.keycode);
@@ -114,80 +133,65 @@ function startKeyHook() {
     });
     uIOhook.on("keyup", (event) => held.delete(event.keycode));
     uIOhook.start();
-    keyHook = uIOhook;
   } catch (error) {
-    console.error("Global key listener unavailable:", error);
-    keyHook = null;
+    console.error("Global key listener unavailable");
+    stopKeys();
   }
   return Boolean(keyHook);
 }
 
-function keysResponse(req) {
-  const headers = { "x-glowdeck": "1", "cache-control": "no-store" };
-  const cookies = String(req.headers.cookie ?? "").split(/;\s*/);
-  if (!cookies.includes(`${KEYS_COOKIE}=${KEYS_TOKEN}`)) return new Response(null, { status: 403, headers });
-  if (req.method !== "GET") return new Response(null, { status: 405, headers });
-  if (!startKeyHook()) return new Response(null, { status: 404, headers });
-  const encoder = new TextEncoder();
-  let send;
-  const body = new ReadableStream({
-    start(controller) {
-      send = (code) => controller.enqueue(encoder.encode(`data: ${code}\n\n`));
-      keyListeners.add(send);
-      controller.enqueue(encoder.encode(": listening\n\n"));
-    },
-    cancel() {
-      keyListeners.delete(send);
-    },
+ipcMain.handle("lighting:reactive", (event, enabled) => {
+  if (
+    locked ||
+    typeof enabled !== "boolean" ||
+    event.sender !== mainWindow?.webContents ||
+    event.senderFrame !== event.sender.mainFrame ||
+    !isOwn(event.senderFrame.url)
+  )
+    return false;
+  if (!enabled) {
+    stopKeys();
+    return true;
+  }
+  if (!mainWindow.isFocused() || keyListeners.size) return false;
+  const choice = dialog.showMessageBoxSync(mainWindow, {
+    type: "question",
+    buttons: ["Cancel", "Enable for this effect"],
+    defaultId: 0,
+    cancelId: 0,
+    message: "React to keyboard input from other applications?",
+    detail:
+      "This includes sensitive input. Lighting uses key positions locally. Stop capture or switch effects to end access.",
   });
-  return new Response(body, { status: 200, headers: { ...headers, "content-type": "text/event-stream" } });
-}
-
-let appServer;
-async function respond(req) {
-  const url = new URL(req.url, ORIGIN);
-  if (url.pathname === WALLPAPER_PATH) return wallpaperResponse(req.method);
-  if (url.pathname === KEYS_PATH) return keysResponse(req);
-
-  const file = path.join(CLIENT, decodeURIComponent(url.pathname));
-  if (file.startsWith(CLIENT + path.sep) && fs.existsSync(file) && fs.statSync(file).isFile()) {
-    return fileResponse(file, req.headers.range);
-  }
-  if (!SERVER) return fileResponse(path.join(CLIENT, "index.html"));
-
-  appServer ??= (await import(pathToFileURL(SERVER).href)).default;
-  const headers = new Headers();
-  for (const [name, value] of Object.entries(req.headers)) headers.set(name, String(value));
-  const chunks = [];
-  for await (const chunk of req) chunks.push(chunk);
-  const body = chunks.length ? Buffer.concat(chunks) : undefined;
-  const request = new Request(url, { method: req.method, headers, body });
-  const response = await appServer.fetch(request, {}, { waitUntil() {}, passThroughOnException() {} });
-  const responseHeaders = new Headers(response.headers);
-  for (const name of ["content-encoding", "content-length", "transfer-encoding"]) responseHeaders.delete(name);
-  return new Response(response.body, { status: response.status, headers: responseHeaders });
-}
-
-const server = http.createServer(async (req, res) => {
-  const site = req.headers["sec-fetch-site"];
-  const navigation =
-    req.method === "GET" && req.headers["sec-fetch-mode"] === "navigate" && req.headers["sec-fetch-dest"] === "document";
-  if (req.headers.host !== HOST || (site && site !== "same-origin" && site !== "none" && !navigation)) {
-    return res.writeHead(403).end();
-  }
-  try {
-    const response = await respond(req);
-    const headers = Object.fromEntries(response.headers);
-    const cookies = response.headers.getSetCookie();
-    if (cookies.length) headers["set-cookie"] = cookies;
-    res.writeHead(response.status, headers);
-    if (response.body) pipeline(Readable.fromWeb(response.body), res, () => {});
-    else res.end();
-  } catch (error) {
-    console.error(error);
-    res.writeHead(500).end(String(error));
-  }
+  if (choice !== 1 || locked || event.sender.isDestroyed() || !startKeyHook()) return false;
+  keyListeners.add((code) => {
+    if (!event.sender.isDestroyed()) event.sender.send("lighting:key", code);
+  });
+  return true;
 });
+
+// Intercept the original origin in this Electron session only. Keep existing
+// localStorage without opening a socket or exposing input to other processes.
+async function serve(req) {
+  try {
+    const url = new URL(req.url);
+    if (url.origin !== ORIGIN || !["GET", "HEAD"].includes(req.method)) return Response.error();
+    if (url.pathname === WALLPAPER_PATH) {
+      if (locked || (req.referrer && !isOwn(req.referrer))) return Response.error();
+      return wallpaperResponse(req.method);
+    }
+    const name = url.pathname === "/" ? "index.html" : url.pathname.slice(1);
+    if (!/^(index\.html|favicon\.svg|assets\/[a-zA-Z0-9_.-]+)$/.test(name))
+      return new Response(null, { status: 404 });
+    const response = await fileResponse(path.join(DIST, name));
+    response.headers.set("X-Content-Type-Options", "nosniff");
+    response.headers.set("X-Frame-Options", "DENY");
+    response.headers.set("Permissions-Policy", "camera=(), geolocation=(), usb=(), serial=()");
+    return response;
+  } catch {
+    return new Response(null, { status: 500 });
+  }
+}
 
 const isFizz = (d) => d?.vendorId === 0x258a && d?.productId === 0x0049;
 const isOwn = (url) => typeof url === "string" && url.startsWith(`${ORIGIN}/`);
@@ -196,11 +200,24 @@ function allowDevices() {
   const ses = session.defaultSession;
   const allowed = new Set(["hid", "media", "display-capture"]);
   ses.setPermissionCheckHandler(
-    (_contents, permission, origin) => allowed.has(permission) && isOwn(`${origin}/`.replace(/\/+$/, "/")),
+    (_contents, permission, origin) =>
+      !locked && allowed.has(permission) && isOwn(`${origin}/`.replace(/\/+$/, "/")),
   );
-  ses.setPermissionRequestHandler((contents, permission, done) => done(allowed.has(permission) && isOwn(contents.getURL())));
+  ses.setPermissionRequestHandler((contents, permission, done, details) =>
+    done(
+      (permission !== "media" || (details.mediaTypes?.length === 1 && details.mediaTypes[0] === "audio")) &&
+        !locked &&
+        contents === mainWindow?.webContents &&
+        allowed.has(permission) &&
+        isOwn(contents.getURL()),
+    ),
+  );
   ses.setDevicePermissionHandler(
-    (details) => details.deviceType === "hid" && isFizz(details.device) && isOwn(`${details.origin}/`.replace(/\/+$/, "/")),
+    (details) =>
+      !locked &&
+      details.deviceType === "hid" &&
+      isFizz(details.device) &&
+      isOwn(`${details.origin}/`.replace(/\/+$/, "/")),
   );
 
   const hasLiveReport = (node) =>
@@ -212,17 +229,37 @@ function allowDevices() {
   ses.on("select-hid-device", (event, details, callback) => {
     event.preventDefault();
     const list = (details.deviceList ?? []).filter(isFizz);
+    if (locked) return callback("");
     const pick = list.find((d) => hasLiveReport(d.collections)) ?? list[0];
     callback(pick?.deviceId ?? "");
   });
 
   ses.setDisplayMediaRequestHandler((request, callback) => {
+    if (
+      locked ||
+      !request.userGesture ||
+      !request.frame ||
+      request.frame !== mainWindow?.webContents.mainFrame ||
+      !isOwn(request.frame.url)
+    )
+      return callback({});
     desktopCapturer
       .getSources({ types: ["screen"] })
       .then((sources) => {
-        if (!sources.length) return callback({});
+        if (locked || !sources.length) return callback({});
         for (const win of BrowserWindow.getAllWindows()) win.setContentProtection(true);
-        const streams = { video: sources[0] };
+        const picked =
+          sources.length === 1
+            ? 0
+            : dialog.showMessageBoxSync(mainWindow, {
+                type: "question",
+                message: "Choose a display to share",
+                buttons: [...sources.map((s) => s.name), "Cancel"],
+                cancelId: sources.length,
+                defaultId: sources.length,
+              });
+        if (locked || !sources[picked]) return callback({});
+        const streams = { video: sources[picked] };
         if (request.audioRequested && process.platform === "win32") streams.audio = "loopback";
         callback(streams);
       })
@@ -256,6 +293,93 @@ function quitApp() {
   app.quit();
 }
 
+let sceneNames = [],
+  watchApp = false,
+  signalFile = "";
+ipcMain.handle("studio:signal", async (e, enable) => {
+  signalFile = "";
+  if (!enable || !trusted(e) || !mainWindow.isFocused()) return false;
+  const { filePaths } = await dialog.showOpenDialog(mainWindow, {
+    title: "Follow local status JSON until capture stops",
+    properties: ["openFile"],
+    filters: [{ name: "Status", extensions: ["json"] }],
+  });
+  const f = filePaths[0];
+  if (!f || !trusted(e) || !f.toLowerCase().endsWith(".json") || !path.isAbsolute(f) || f.startsWith("\\\\"))
+    return false;
+  signalFile = f;
+  return true;
+});
+function readStatus() {
+  if (!signalFile) return null;
+  try {
+    const stat = fs.lstatSync(signalFile);
+    if (!stat.isFile() || stat.size > 4096) return null;
+    const data = JSON.parse(fs.readFileSync(signalFile, "utf8").replace(/^\uFEFF/, ""));
+    if (!data || typeof data !== "object") return null;
+    return {
+      scene: typeof data.scene === "string" ? data.scene.slice(0, 42) : undefined,
+      build: ["Failed", "Success", ""].includes(data.build) ? data.build : undefined,
+      meeting: typeof data.meeting === "boolean" ? data.meeting : undefined,
+      muted: typeof data.muted === "boolean" ? data.muted : undefined,
+    };
+  } catch {
+    return null;
+  }
+}
+function trusted(e) {
+  return (
+    !locked &&
+    e.sender === mainWindow?.webContents &&
+    e.senderFrame === e.sender.mainFrame &&
+    isOwn(e.senderFrame?.url)
+  );
+}
+ipcMain.handle("studio:watch", (e) => {
+  if (!trusted(e) || !mainWindow.isFocused()) return false;
+  watchApp =
+    dialog.showMessageBoxSync(mainWindow, {
+      type: "question",
+      buttons: ["Cancel", "Allow this session"],
+      defaultId: 0,
+      cancelId: 0,
+      message: "Match lighting to the foreground application?",
+      detail: "Glowdeck reads the active executable name locally once per second. Stop capture to disable it.",
+    }) === 1;
+  return watchApp;
+});
+ipcMain.on("studio:disable", (e) => {
+  if (trusted(e)) watchApp = false;
+});
+ipcMain.on("studio:sound", (e) => {
+  if (trusted(e) && mainWindow.isFocused() && process.platform === "win32")
+    void require("electron")
+      .shell.openExternal("ms-settings:sound")
+      .catch(() => {});
+});
+ipcMain.handle("studio:status", (e) => {
+  if (!trusted(e)) return null;
+  return {
+    ...require("./desktop.cjs").signals(watchApp),
+    idle: powerMonitor.getSystemIdleTime(),
+    battery: powerMonitor.isOnBatteryPower(),
+    signal: readStatus(),
+  };
+});
+ipcMain.on("studio:names", (e, names) => {
+  if (
+    !trusted(e) ||
+    !Array.isArray(names) ||
+    names.length > 48 ||
+    names.some((n) => typeof n !== "string" || n.length > 42)
+  )
+    return;
+  sceneNames = names;
+  updateTrayMenu();
+});
+function sendCommand(cmd) {
+  if (!locked && mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send("studio:command", cmd);
+}
 function updateTrayMenu() {
   if (!tray || tray.isDestroyed()) return;
   const visible = Boolean(mainWindow && !mainWindow.isDestroyed() && mainWindow.isVisible());
@@ -268,10 +392,25 @@ function updateTrayMenu() {
       },
     },
     {
-      label: "Reload Lighting Studio",
+      label: "Scenes",
+      enabled: sceneNames.length > 0,
+      submenu: sceneNames.map((name, i) => ({
+        label: name.replaceAll("&", "&&"),
+        click: () => sendCommand("load:" + i),
+      })),
+    },
+    ...[
+      ["Next scene", "next"],
+      ["Raise brightness limit", "up"],
+      ["Lower brightness limit", "down"],
+      ["Toggle blackout", "off"],
+    ].map(([label, c]) => ({ label, click: () => sendCommand(c) })),
+    {
+      label: "Stop capture and reload studio",
       click: () => {
         showMainWindow();
-        mainWindow?.reload();
+        stopKeys();
+        if (!locked) mainWindow?.reload();
       },
     },
     { type: "separator" },
@@ -304,8 +443,13 @@ function createWindow() {
     autoHideMenuBar: true,
     icon: windowIcon.isEmpty() ? undefined : windowIcon,
     webPreferences: {
+      preload: path.join(__dirname, "preload.cjs"),
       contextIsolation: true,
       nodeIntegration: false,
+      sandbox: true,
+      webSecurity: true,
+      devTools: !app.isPackaged,
+      webviewTag: false,
       backgroundThrottling: false,
     },
   });
@@ -335,15 +479,19 @@ function createWindow() {
     updateTrayMenu();
   });
 
-  mainWindow.loadURL(`${ORIGIN}/`);
+  if (!locked) mainWindow.loadURL(ORIGIN + "/");
 }
 
 app.on("web-contents-created", (_event, contents) => {
-  contents.setWindowOpenHandler(({ url }) => {
-    const own = `${URL.parse(contents.getURL())?.origin}/`;
-    if (url === "about:blank" || url.startsWith(own) || url.startsWith(`blob:${own}`)) return { action: "allow" };
-    if (/^https?:/.test(url)) shell.openExternal(url);
-    return { action: "deny" };
+  contents.setWindowOpenHandler(() => ({ action: "deny" }));
+  contents.on("will-navigate", (event) => event.preventDefault());
+  contents.on("will-attach-webview", (event) => event.preventDefault());
+  contents.on("render-process-gone", stopKeys);
+  contents.on("destroyed", stopKeys);
+  contents.on("did-start-navigation", () => {
+    watchApp = false;
+    signalFile = "";
+    stopKeys();
   });
 });
 
@@ -369,26 +517,29 @@ app.on("window-all-closed", () => {
 
 app.on("will-quit", () => {
   try {
-    keyHook?.stop();
+    stopKeys();
   } catch {
     // Ignore cleanup errors on exit.
   }
   if (tray && !tray.isDestroyed()) tray.destroy();
-  server.close();
 });
 
 app.whenReady().then(() => {
   allowDevices();
-  server.once("error", (error) => {
-    dialog.showErrorBox(app.getName(), `Could not start: port ${PORT} is in use (${error.code}).`);
-    isQuitting = true;
-    app.quit();
+  session.defaultSession.protocol.handle("http", serve);
+  session.defaultSession.webRequest.onBeforeRequest(
+    { urls: ["https://*/*", "ws://*/*", "wss://*/*"] },
+    (_, done) => done({ cancel: true }),
+  );
+  powerMonitor.on("lock-screen", () => {
+    locked = true;
+    stopKeys();
+    mainWindow?.webContents.loadURL("about:blank");
   });
-  server.listen(PORT, "127.0.0.1", async () => {
-    await session.defaultSession.cookies
-      .set({ url: ORIGIN, name: KEYS_COOKIE, value: KEYS_TOKEN, httpOnly: true, sameSite: "strict" })
-      .catch(() => {});
-    createTray();
-    createWindow();
+  powerMonitor.on("unlock-screen", () => {
+    locked = false;
+    mainWindow?.loadURL(ORIGIN + "/");
   });
+  createTray();
+  createWindow();
 });

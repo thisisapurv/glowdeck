@@ -1,7 +1,7 @@
 {
   "name": "glowdeck",
   "productName": "Glowdeck",
-  "version": "1.0.0",
+  "version": "2.0.0-preview.1",
   "description": "Live RGB lighting studio, wallpaper sync, and audio visualizer for the Redragon Fizz K616",
   "author": {
     "name": "Apurv Bhavsar",
@@ -39,16 +39,21 @@
     "test": "vitest run",
     "icons": "node scripts/generate-icons.mjs",
     "electron:start": "npm run build && electron .",
-    "dist:dir": "npm run icons && npm run build && electron-builder --win --dir",
-    "dist:win": "npm run icons && npm run build && electron-builder --win"
+    "dist:dir": "npm run icons && npm run build && electron-builder --win --dir --publish never",
+    "dist:win": "npm run icons && npm run build && electron-builder --win --publish never",
+    "check": "npm run typecheck && npm test && npm run build && npm audit --omit=dev",
+    "smoke": "electron scripts/smoke.cjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",
+    "koffi": "^3.5.0",
     "lucide-react": "^0.511.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
+    "suncalc": "^1.9.0",
     "tailwind-merge": "^3.3.0",
-    "uiohook-napi": "1.5.5"
+    "uiohook-napi": "1.5.5",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@fontsource-variable/jetbrains-mono": "^5.2.5",
@@ -56,13 +61,15 @@
     "@tailwindcss/vite": "^4.1.8",
     "@types/react": "^19.1.2",
     "@types/react-dom": "^19.1.2",
+    "@types/suncalc": "^1.9.2",
     "@vitejs/plugin-react": "^4.5.0",
-    "electron": "^36.3.2",
-    "electron-builder": "^26.0.12",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "prettier": "^3.10.2",
     "tailwindcss": "^4.1.8",
     "typescript": "^5.8.3",
     "vite": "^6.3.5",
-    "vitest": "^3.1.4"
+    "vitest": "^5.1.2"
   },
   "build": {
     "appId": "com.thisisapurv.glowdeck",
@@ -71,7 +78,9 @@
     "npmRebuild": false,
     "asar": true,
     "asarUnpack": [
-      "node_modules/uiohook-napi/**/*"
+      "node_modules/uiohook-napi/**/*",
+      "node_modules/@koromix/**/*",
+      "node_modules/koffi/**/*"
     ],
     "directories": {
       "output": "release",
@@ -103,13 +112,21 @@
       "artifactName": "Glowdeck-${version}-${arch}-Setup.${ext}",
       "oneClick": false,
       "perMachine": false,
-      "allowElevation": true,
+      "allowElevation": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "Glowdeck",
       "uninstallDisplayName": "Glowdeck",
       "deleteAppDataOnUninstall": false
+    },
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true,
+      "grantFileProtocolExtraPrivileges": false
     }
   }
 }

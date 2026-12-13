@@ -2,6 +2,14 @@
 
 All notable changes to Glowdeck are documented in this file.
 
+## [2.0.0-preview.1] - 2026-12-13
+
+Build lighting scenes with up to 12 layers, paint individual keys, animate colors on a timeline and switch scenes from the tray. Explore the new gallery, audio tuning, schedules, local integrations and optional app matching.
+
+- Added a sandboxed desktop bridge, explicit background typing consent and capture controls.
+- Added scene import validation, regression tests, production dependency checks and build workflows.
+- Windows x64 preview is unsigned. See [testing and limitations](docs/STUDIO.md).
+
 ## [1.0.0] - 2026-12-09
 
 ### Added
