@@ -1,8 +1,12 @@
 # Glowdeck for Redragon Fizz K616
 
+[![Try eight effects](https://img.shields.io/badge/Try_8_effects-In_your_browser-bafa49?style=for-the-badge)](https://thisisapurv.github.io/glowdeck/#demo) [![Windows](https://img.shields.io/badge/Windows_x64-Choose_a_build-adaaff?style=for-the-badge)](#choose-a-windows-build) [![MIT](https://img.shields.io/badge/License-MIT-525771?style=for-the-badge)](LICENSE)
+
 Paint individual keys, combine effects, and sync a wired Redragon Fizz K616 to your wallpaper or music. Glowdeck is an independent, open-source project for Windows x64.
 
-**[Try eight lighting effects in your browser](https://thisisapurv.github.io/glowdeck/#demo)** · [Studio guide](docs/STUDIO.md) · [Share feedback](https://github.com/thisisapurv/glowdeck/issues/new?template=feedback.yml)
+[Studio guide](docs/STUDIO.md) · [Share feedback](https://github.com/thisisapurv/glowdeck/issues/new?template=feedback.yml)
+
+[![Glowdeck lighting simulation on a compact keyboard](docs/media/glowdeck.svg)](https://thisisapurv.github.io/glowdeck/#demo)
 
 The website simulates all 61 keys without requesting keyboard, screen or microphone access. The full desktop studio includes 46 effects.
 
@@ -24,6 +28,10 @@ Both Windows installers are unsigned. Windows may display an unknown publisher w
 1. Connect your K616 in wired mode. Close other RGB controllers, then open Glowdeck.
 2. Select **Source → Effects → Aurora**. Under **Layers**, select **WASD**, add a **Solid** layer and choose a contrasting color.
 3. Type a name above the preview and select **Save scene**. Switch saved scenes from the tray. Use **Stop all capture** to end live inputs or **Quit Glowdeck** to exit.
+
+![Glowdeck studio with Thunderstorm selected](docs/media/studio.png)
+
+*Thunderstorm in the 2.0 studio. Use the brightness and speed sliders to fine-tune the effect.*
 
 ## Features
 
@@ -120,6 +128,10 @@ npm run dist:win
 - **No sound in Computer sound mode**: In browser mode, make sure **"Share audio"** is toggled on in the picker; in the Windows desktop app, system loopback audio is captured automatically.
 
 ---
+
+## Help test the preview
+
+Paint WASD, switch to a different scene from the tray and switch back. Do the same four keys return to the colors you chose? [Report a mismatch](https://github.com/thisisapurv/glowdeck/issues/new) with your Glowdeck version, Windows version, keyboard revision if known, and what you saw.
 
 ## Author & Collaborations
 
